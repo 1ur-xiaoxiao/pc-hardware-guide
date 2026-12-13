@@ -29,7 +29,7 @@ function toggleNav(open) {
   menu.innerHTML=icon(open?'close':'menu');
 }
 menu.onclick=()=>toggleNav(menu.getAttribute('aria-expanded')!=='true');
-document.addEventListener('click',e=>{ if(!menu.contains(e.target)&&nav.classList.contains('shown')) toggleNav(false); });
+document.addEventListener('click',e=>{ if(!e.composedPath().includes(menu)&&nav.classList.contains('shown')) toggleNav(false); });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('shown')){ toggleNav(false); menu.focus(); }});
 const sections=all('main section');
 const navlinks=all('nav a');
