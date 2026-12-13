@@ -30,6 +30,8 @@ const phase=$("phase"), count=$("count"), title=$("step-title"), help=$("step-he
 const feedback=$("feedback"), target=$("target"), post=$("post"), machine=$("machine");
 const canvas=$("scene"), ctx=canvas.getContext("2d"), stage=$("stage");
 if(!ctx){title.textContent="浏览器未能启动 3D 画面";return;}
+const compact=window.matchMedia("(max-width:720px)");
+const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
 const saveKey="pc-hardware-guide:3d:v1";
 let step=0, selected="";
 try{const n=JSON.parse(localStorage.getItem(saveKey));if(Number.isInteger(n)&&n>=0&&n<=steps.length)step=n;}catch(_){}
@@ -48,7 +50,7 @@ function update(){
   if(s) for(const name of optionsFor(s,step)){
     const b=document.createElement("button");b.type="button";b.textContent=name;b.draggable=true;
     b.setAttribute("aria-pressed","false");
-    b.onclick=()=>select(name);
+    b.onclick=e=>{select(name);if(compact.matches||e.detail===0)aim();};
     b.ondragstart=e=>{select(name);e.dataTransfer.setData("text/plain",name);e.dataTransfer.effectAllowed="move";};
     tray.append(b);
   }
@@ -57,13 +59,13 @@ function update(){
   target.hidden=!s;target.classList.remove("ready");
   if(s){$("target-label").textContent=s[4];target.setAttribute("aria-label",s[4]+"：执行当前操作");}
   post.hidden=step!==21;
-  machine.textContent=step===21?"模拟自检通过":step>=22?"装机完成 · 已断电":step===20?"待开机":wantsBench()?"机箱外 · 主板工作台":"电源断开";
+  machine.textContent=step===21?"模拟自检通过":step>=22?"装机完成 · 已断电":step===20?"待开机":wantsBench()?"机箱外 · 主板工作台":step===0?"等待断开电源":"电源断开";
   const ol=$("route");ol.replaceChildren(...steps.map((item,i)=>{
     const li=document.createElement("li");li.textContent=(i<step?"✓ ":"")+item[1];
     if(i<step)li.className="done";if(i===step)li.setAttribute("aria-current","step");return li;
   }));
   try{localStorage.setItem(saveKey,JSON.stringify(step));}catch(_){}
-  draw();
+  draw();armAnimation();
 }
 function select(name){
   selected=name;
@@ -77,16 +79,55 @@ function apply(){
   if(selected!==s[3][0]){notice("「"+selected+"」不适用于这一步，换一个试试。","error");return;}
   const previous=s[1];step++;selected="";update();
   notice(step===steps.length?"已完成："+previous+"。整条流程通过。":"已完成："+previous+"。","good");
-  if(!target.hidden && document.activeElement===target)target.focus({preventScroll:true});
+  if(compact.matches||document.activeElement===target){
+    const focus=tray.querySelector("button")||$("undo");
+    focus.focus({preventScroll:true});
+    if(compact.matches)focus.scrollIntoView({block:"center",behavior:"instant"});
+  }
 }
 target.onclick=apply;
-$("locate").onclick=()=>{target.focus({preventScroll:true});target.scrollIntoView({block:"center",behavior:"instant"});};
-target.ondragover=e=>{if(selected){e.preventDefault();e.dataTransfer.dropEffect="move";}};
-target.ondrop=e=>{e.preventDefault();if(e.dataTransfer.getData("text/plain")===selected)apply();};
+function aim(){
+  if(target.hidden)return;
+  target.focus({preventScroll:true});target.scrollIntoView({block:"center",behavior:"instant"});
+}
+$("locate").onclick=aim;
+function nearDrop(e){
+  const circle=target.querySelector("b").getBoundingClientRect();
+  return !target.hidden&&(target.contains(e.target)||Math.hypot(e.clientX-(circle.left+circle.right)/2,e.clientY-(circle.top+circle.bottom)/2)<=38);
+}
+stage.addEventListener("dragover",e=>{
+  if(!selected)return;
+  e.preventDefault();
+  const near=nearDrop(e);stage.classList.toggle("drop-ready",near);
+  e.dataTransfer.dropEffect="move";
+});
+stage.addEventListener("dragleave",e=>{if(!stage.contains(e.relatedTarget))stage.classList.remove("drop-ready");});
+stage.addEventListener("drop",e=>{
+  e.preventDefault();stage.classList.remove("drop-ready");
+  if(!selected||e.dataTransfer.getData("text/plain")!==selected)return;
+  if(nearDrop(e))apply();
+  else notice("还没对准安装位。把配件拖到橙色标记附近再松手。","error");
+});
+tray.addEventListener("dragend",()=>stage.classList.remove("drop-ready"));
 $("undo").onclick=()=>{if(!step)return;step--;selected="";update();notice("已撤销一步。");};
 $("reset").onclick=()=>{if(step&&!window.confirm("清空当前进度，从拆机准备重新开始？"))return;step=0;selected="";resetCamera();update();notice("从第一步开始。");};
 
 let angles=[-.44,.29], zoom=1, W=0, H=0, ratio=1, polygons=[], wires=[];
+let fanTurn=0, animation=0, lastFrame=0;
+function armAnimation(){
+  if(step!==21||reduced.matches){
+    if(animation)cancelAnimationFrame(animation);
+    animation=0;lastFrame=0;fanTurn=0;return;
+  }
+  if(animation)return;
+  function tick(now){
+    animation=0;
+    if(step!==21||reduced.matches)return;
+    if(!lastFrame||now-lastFrame>=32){fanTurn=now/145;lastFrame=now;draw();}
+    animation=requestAnimationFrame(tick);
+  }
+  animation=requestAnimationFrame(tick);
+}
 const pi=Math.PI, clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 const palette={metal:"#98a8bb",edge:"#65758b",base:"#2c3749",dark:"#171d28",slate:"#3d4c60",pcb:"#21594f",pcbDark:"#1b423e",silver:"#c0c9d1",gold:"#e1bb6d",amber:"#f69b46"};
 function polygon(vertices,color){polygons.push({vertices,color});}
@@ -114,7 +155,7 @@ function fan(x,y,z,r,d,theme="#1d2631",orientation="z"){
  disc(x,y,z,r,d,theme,orientation);
  const high=d/2+.01;
  for(let i=0;i<7;i++){
-   const a=pi*2*i/7 + (step===21?.23:0);
+   const a=pi*2*i/7 + (step===21?fanTurn:0);
    const at=(q,r)=>radial(Math.cos(a+q)*r,Math.sin(a+q)*r,high);
    polygon([at(0,r*.23),at(-.32,r*.75),at(.10,r*.87),at(.42,r*.59),at(.6,r*.28)],step===21?"#588c8b":"#617589");
  }
@@ -223,7 +264,7 @@ function buildGeometry(){
  if(done(16))cable([[2.75,-.42,1.22],[2.6,-1.36,.63],[1.36,-1.46,.75]],"#77bdc9",2.2);
  if(done(17))cable([[2.62,3.07,1.4],[2.5,2.88,.16],[2.55,-2.02,.41],[1.69,-1.87,.75]],"#a393d6",2.1);
  if(done(18)&&step<22)cable([[-2.7,-1.07,1.86],[-3.07,-1.07,1.87],[-3.27,-1.92,1.94],[-3.94,-2.98,1.99]],"#8aa6d4",2.4);
- if(done(19)&&step<22)cable([[-2.7,-2.82,1.75],[-3.03,-2.87,1.76],[-3.42,-3.23,1.8],[-3.95,-3.5,1.67]],"#aab3bd",3);
+ if(step===0||done(19)&&step<22)cable([[-2.7,-2.82,1.75],[-3.03,-2.87,1.76],[-3.42,-3.23,1.8],[-3.95,-3.5,1.67]],"#aab3bd",3);
 }
 function rotate(p){
  const [x,y,z]=p,[a,b]=angles;
@@ -243,6 +284,62 @@ function line(points,color,width){
  ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
 }
+
+// 使用逐像素深度测试；没有 WebGL 时保留软件绘制。
+function createDepthRenderer(){
+ const surface=document.createElement("canvas");
+ try {
+  const gl=surface.getContext("webgl",{alpha:true,antialias:true,depth:true});
+  if(!gl||!(gl.getParameter(gl.DEPTH_BITS)>0))return null;
+  const compile=(kind,source)=>{
+   const s=gl.createShader(kind);gl.shaderSource(s,source);gl.compileShader(s);
+   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error("shader");
+   return s;
+  };
+  const program=gl.createProgram();
+  gl.attachShader(program,compile(gl.VERTEX_SHADER,"attribute vec3 p;attribute vec3 c;varying vec3 color;void main(){gl_Position=vec4(p,1.0);color=c;}"));
+  gl.attachShader(program,compile(gl.FRAGMENT_SHADER,"precision mediump float;varying vec3 color;void main(){gl_FragColor=vec4(color,1.0);}"));
+  gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))return null;
+  const buffer=gl.createBuffer(),p=gl.getAttribLocation(program,"p"),c=gl.getAttribLocation(program,"c");
+  let lost=false;surface.addEventListener("webglcontextlost",()=>{lost=true;});
+  function color(css){
+   if(css[0]==="#"){const n=parseInt(css.slice(1),16);return [n>>16&255,n>>8&255,n&255];}
+   return css.match(/\d+/g).map(Number);
+  }
+  return function(render){
+   if(lost||gl.isContextLost())return false;
+   if(surface.width!==canvas.width)surface.width=canvas.width;
+   if(surface.height!==canvas.height)surface.height=canvas.height;
+   const vertices=[];
+   const write=([x,y,z],rgb,bias=0)=>{
+    vertices.push(x*2/W-1,1-y*2/H,clamp(-z/(11-z)-bias,-.98,.98),rgb[0]/255,rgb[1]/255,rgb[2]/255);
+   };
+   for(const item of render){
+    const rgb=color(item.color);
+    if(item.poly){
+     for(let i=1;i+1<item.points.length;i++)for(const k of [0,i,i+1])write(item.points[k],rgb);
+    }else{
+     const [a,b]=item.points, dx=b[0]-a[0],dy=b[1]-a[1],scale=item.width/2/Math.max(Math.hypot(dx,dy),.001);
+     const offset=(q,dir)=>[q[0]-dy*scale*dir,q[1]+dx*scale*dir,q[2]];
+     const corners=[offset(a,1),offset(a,-1),offset(b,-1),offset(b,1)];
+     for(const k of [0,1,2,0,2,3])write(corners[k],rgb,.0012);
+    }
+   }
+   gl.viewport(0,0,surface.width,surface.height);gl.clearColor(0,0,0,0);
+   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);
+   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
+   gl.enableVertexAttribArray(p);gl.enableVertexAttribArray(c);
+   gl.vertexAttribPointer(p,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(c,3,gl.FLOAT,false,24,12);
+   gl.drawArrays(gl.TRIANGLES,0,vertices.length/6);
+   ctx.drawImage(surface,0,0,W,H);
+   return true;
+  };
+ }catch(_){return null;}
+}
+const depthRenderer=createDepthRenderer();
+
 function draw(){
  if(!W||!H)return;
  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,W,H);
@@ -270,15 +367,19 @@ function draw(){
       render.push({points:pair,depth:(pair[0][2]+pair[1][2])/2+.007,color,width});
    }
  }
+ const gpuDrawn=depthRenderer?.(render)===true;
+ canvas.dataset.renderer=gpuDrawn?"webgl":"canvas";
+ if(!gpuDrawn){
  render.sort((a,b)=>a.depth-b.depth);
  for(const p of render){
    if(!p.poly){line(p.points,p.color,p.width);continue;}
    ctx.beginPath();p.points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=p.color;ctx.fill();
    ctx.strokeStyle=p.color;ctx.lineWidth=.42;ctx.stroke();
  }
+ }
  if(steps[step]){
    const [x,y]=project(rotate(steps[step][5]));
-   target.style.left=clamp(x,19,W-19)+"px";target.style.top=clamp(y,17,H-17)+"px";
+   target.style.left=clamp(x,23,W-23)+"px";target.style.top=clamp(y,23,H-23)+"px";
    target.classList.toggle("align-left",x>W-113);
  }
 }
@@ -289,6 +390,8 @@ function resize(){
 const resetCamera=()=>{angles=[-.44,.29];zoom=1;draw();};
 $("left").onclick=()=>{angles[0]-=.24;draw();};
 $("right").onclick=()=>{angles[0]+=.24;draw();};
+$("up").onclick=()=>{angles[1]=clamp(angles[1]+.20,-1.36,1.36);draw();};
+$("down").onclick=()=>{angles[1]=clamp(angles[1]-.20,-1.36,1.36);draw();};
 $("out").onclick=()=>{zoom=clamp(zoom-.12,.62,1.9);draw();};
 $("in").onclick=()=>{zoom=clamp(zoom+.12,.62,1.9);draw();};
 $("home").onclick=resetCamera;
@@ -301,6 +404,8 @@ canvas.onpointermove=e=>{
 };
 canvas.onlostpointercapture=()=>{pointer=null;};
 canvas.addEventListener("wheel",e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.0012),.62,1.9);draw();},{passive:false});
-new ResizeObserver(resize).observe(stage);
+if(typeof ResizeObserver==="function")new ResizeObserver(resize).observe(stage);
+else window.addEventListener("resize",resize);
+reduced.addEventListener?.("change",armAnimation);
 update();resize();
 })();
