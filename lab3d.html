@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="旋转 3D 机箱，从拆侧板到接线和模拟开机，亲手练习一次完整装机。">
+<title>3D 装机实训 · 主机研究所</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="lab3d.css">
+<script src="lab3d.js" defer></script>
+</head>
+<body>
+<header class="top"><div class="wrap nav"><a class="brand" href="index.html"><img src="mark.svg" width="29" height="31" alt="">主机研究所</a><a href="index.html#builder">配件兼容性检查 ↗</a></div></header>
+<main class="wrap">
+  <div class="intro">
+    <p class="kicker">BUILD LAB / 01</p>
+    <h1>3D 装机实训</h1>
+    <p>把一箱零件装成能开机的电脑。选中配件，再点机箱里的安装位；也可以把配件直接拖过去。</p>
+  </div>
+  <div class="workbench">
+    <section class="viewport" aria-label="可旋转的 3D 装机台">
+      <div class="viewport-top"><span><b></b> 3D 装机台</span><span id="machine">尚未通电</span></div>
+      <div id="stage">
+        <canvas id="scene" aria-hidden="true"></canvas>
+        <button type="button" id="target" aria-label="安装位置"><b>＋</b><span id="target-label"></span></button>
+        <div id="post" hidden><small>BENCH UEFI · 模拟自检</small><strong>POST 通过</strong><span>CPU ✓　内存 ✓　SSD ✓</span><span>已进入模拟 BIOS，尚未安装操作系统</span></div>
+      </div>
+      <div class="camera" role="group" aria-label="视角控制">
+        <span>拖动画面旋转 · 滚轮缩放</span>
+        <button type="button" id="left" aria-label="向左旋转">↶</button><button type="button" id="right" aria-label="向右旋转">↷</button>
+        <button type="button" id="out" aria-label="缩小">−</button><button type="button" id="in" aria-label="放大">＋</button>
+        <button type="button" id="home">复位视角</button>
+      </div>
+    </section>
+    <section class="controls" aria-label="实训步骤">
+      <div class="progress-row"><span id="phase"></span><span id="count"></span></div>
+      <progress id="progress" value="0" max="20" aria-label="装机进度"></progress>
+      <h2 id="step-title"></h2>
+      <p id="step-help"></p>
+      <div id="tray" role="group" aria-label="本步骤的配件"></div>
+      <p id="feedback" role="status" aria-live="polite"></p>
+      <div class="actions"><button type="button" id="locate">定位安装位 ↑</button><button type="button" id="undo">撤销上一步</button><button type="button" id="reset">重新开始</button></div>
+      <details><summary>查看装机路线</summary><ol id="route"></ol></details>
+    </section>
+  </div>
+  <noscript><p>请启用 JavaScript 以加载 3D 模拟器。</p></noscript>
+  <p class="footnote">本实训使用简化的 ATX 机箱、塔式风冷、M.2 固态硬盘和带独立供电的显卡。实际接线、螺丝位置与散热器安装请以对应说明书为准。</p>
+</main>
+</body>
+</html>
