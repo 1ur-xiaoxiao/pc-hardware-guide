@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="打开一台电脑主机，认识处理器、显卡、内存等八大硬件。用交互图鉴、选购指南和五道小测，学会看懂电脑配置。">
+  <title>主机研究所 · 一图看懂电脑主机</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a href="#main" class="skip">跳到正文</a>
+  <header class="top">
+    <div class="wrap bar">
+      <a class="brand" href="#overview"><img src="mark.svg" alt="" width="38" height="40">主机研究所</a>
+      <nav aria-label="主导航" id="navigation">
+        <a href="#overview" aria-current="location">主机概览</a>
+        <a href="#atlas">硬件图鉴</a>
+        <a href="#guide">选购指南</a>
+        <a href="#faq">常见问题</a>
+      </nav>
+      <div class="header-actions">
+        <button class="btn dark test" data-quiz><i data-icon="game"></i>知识小测</button>
+        <button id="menu" class="icon-btn" aria-expanded="false" aria-controls="navigation" aria-label="展开导航"><i data-icon="menu"></i></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" id="overview" aria-labelledby="intro-title">
+      <div class="wrap hero-row">
+        <div class="intro">
+          <div class="eyebrow"><span class="marks" aria-hidden="true"></span>PC HARDWARE 101</div>
+          <h1 id="intro-title">一图看懂<br><em>电脑主机</em></h1>
+          <p>CPU、显卡、内存各管什么？<br>点开图中标签，了解每个部件的作用。</p>
+          <div class="hero-actions">
+            <a class="btn orange" href="#atlas"><i data-icon="book"></i>探索硬件</a>
+            <a class="btn light" href="#guide"><i data-icon="compass"></i>选购指南</a>
+          </div>
+        </div>
+        <figure class="diagram" aria-label="电脑主机内部示意图，选择标签了解部件">
+          <div class="shadow"></div>
+          <img class="tower" src="tower.webp" alt="移开侧板的白色电脑主机，主板上可见处理器、两条橙色内存、横向显卡和下方电源。" fetchpriority="high">
+          <div id="hotspots"></div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="area atlas" id="atlas" aria-labelledby="parts-title">
+      <div class="wrap">
+        <div class="section-row">
+          <h2 id="parts-title"><i data-icon="blocks"></i>硬件图鉴</h2>
+          <div class="filters" role="group" aria-label="按用途筛选硬件">
+            <button aria-pressed="true" data-filter="all">全部</button>
+            <button aria-pressed="false" data-filter="0,1">核心计算</button>
+            <button aria-pressed="false" data-filter="2,3">内存与存储</button>
+            <button aria-pressed="false" data-filter="4,5,6,7">配套硬件</button>
+          </div>
+        </div>
+        <div class="parts-grid" id="parts"></div>
+        <p class="sr" id="filter-result" role="status"></p>
+      </div>
+    </section>
+
+    <section class="area guide" id="guide" aria-labelledby="guide-title">
+      <div class="wrap">
+        <h2 id="guide-title"><i data-icon="compass"></i>选购指南</h2>
+        <p class="subtitle">电脑主要用来做什么？选一个场景，看看预算该优先花在哪儿。</p>
+        <div class="advice">
+          <div class="targets" id="targets" role="group" aria-label="选择使用场景"></div>
+          <div id="picks" aria-live="polite"></div>
+        </div>
+        <p class="note"><i data-icon="info"></i>容量搭配仅供入门参考。下单前，请按常用软件的推荐配置和具体型号核对兼容性。</p>
+      </div>
+    </section>
+
+    <section class="area faq" id="faq" aria-labelledby="faq-title">
+      <div class="wrap faq-layout">
+        <div class="faq-title">
+          <h2 id="faq-title"><i data-icon="help"></i>常见问题</h2>
+          <p class="subtitle">读懂配置单了吗？用 5 道题试试。</p>
+          <button class="btn dark" data-quiz><i data-icon="game"></i>开始小测</button>
+        </div>
+        <div id="questions"></div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap foot">
+      <a class="brand" href="#overview"><img src="mark.svg" alt="" width="30" height="32">主机研究所</a>
+      <div class="links"><button id="sources">参考资料</button><a href="#overview">回到顶部</a></div>
+    </div>
+  </footer>
+  <dialog id="modal" aria-labelledby="modal-title">
+    <div class="modal-header">
+      <div class="modal-category" id="topic"></div>
+      <button aria-label="关闭" class="icon-btn close" id="close" autofocus><i data-icon="close"></i></button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </dialog>
+  <noscript>请在浏览器中启用 JavaScript，以使用互动主机图、硬件图鉴和知识小测。</noscript>
+  <script src="content.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
