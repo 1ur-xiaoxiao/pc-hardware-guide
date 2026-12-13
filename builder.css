@@ -1,0 +1,42 @@
+
+.builder{background:#f5f6f7}
+.build-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:20px 0 16px}
+.build-actions>span{color:var(--text);font-size:.86rem;font-weight:700;margin-right:4px}
+.build-actions button{font-size:.9rem;font-weight:700;padding:7px 13px;min-height:40px;border:1px solid #dadddf;border-radius:8px;background:#fff}
+.build-actions button:hover,.build-actions button[aria-pressed=true]{border-color:#e05009;background:#fff0e7;color:#8e3000}
+.build-actions .build-reset{margin-left:auto;color:var(--text)}
+.build-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.build-panel{min-width:0;padding:20px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.build-panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}
+.build-panel-head h3{font-size:1.12rem}
+.build-panel-head span{color:#686d73;font-size:.76rem;font-weight:700;letter-spacing:.06em;white-space:nowrap}
+.build-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.build-field{display:grid;gap:5px;align-content:start;background:#f7f8f9;border:1px solid #e5e7e9;border-radius:10px;padding:10px}
+.build-field label{font-size:.86rem;font-weight:750}
+.build-field select{width:100%;min-width:0;min-height:42px;padding:4px 7px;font:inherit;font-size:.93rem;background:#fff;color:var(--ink);border:1px solid #ccd0d4;border-radius:7px}
+.build-field small{font-size:.76rem;color:var(--text);overflow-wrap:anywhere}
+.build-conflict{border-color:#bd3a2b;background:#fff3f0}
+.build-conflict select{border-color:#bd3a2b}
+.build-count{display:flex;gap:8px;align-items:center;margin-bottom:10px;font-size:.8rem;color:var(--text);font-weight:700}
+.build-count progress{flex:1;min-width:30px;height:.55rem;accent-color:#ea580d}
+.build-case{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"case case case case" "board board ram ssd" "cpu cooler ram ssd" "gpu gpu gpu psu";gap:6px;padding:8px;border:2px solid #242931;border-radius:11px;background:#181c22}
+.build-case button{display:flex;flex-wrap:wrap;align-content:center;align-items:center;justify-content:center;gap:2px 5px;min-height:49px;border:1px dashed #657180;border-radius:6px;background:#272d36;color:#e6e9ee;padding:4px 2px;text-align:center;font-size:.8rem;font-weight:700;line-height:1.2}
+.build-case button:hover{border-color:#fff}
+.build-case button small{width:100%;font-size:.7rem;font-weight:500;color:inherit}
+.build-case button[data-state=ready],.build-case button[data-state=skip]{background:#393226;color:#ffe1bc;border:1px solid #da9141}
+.build-case button[data-state=conflict]{background:#5b2928;color:#ffe6e1;border:1px solid #ff8878}
+.slot-chassis{grid-area:case}.slot-board{grid-area:board}.slot-cpu{grid-area:cpu}.slot-cooler{grid-area:cooler}.slot-ram{grid-area:ram}.slot-gpu{grid-area:gpu}.slot-ssd{grid-area:ssd}.slot-psu{grid-area:psu}
+.build-report{margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--muted);font-size:.86rem}
+.build-status{font-weight:800}
+.build-status[data-state=conflict]{color:#9c2b1d}
+.build-status[data-state=ready]{color:#146248}
+.build-status[data-state=warning]{color:#805000}
+.build-issues{padding-left:1.2em;color:var(--text)}
+.build-power{margin-top:4px;color:var(--text)}
+.build-receipt{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.build-receipt span{display:block;color:var(--text);font-size:.75rem}
+.build-receipt strong{font-size:1.32rem}
+.build-receipt button:disabled{opacity:.45}
+.builder .note{margin-top:16px}
+@media(max-width:880px){.build-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.build-panel{padding:12px}.build-field{padding:7px}.build-fields{gap:6px}.build-actions .build-reset{margin-left:0}.build-case button>span{display:none}}

@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="打开一台电脑主机，认识处理器、显卡、内存等八大硬件。用交互图鉴、选购指南和五道小测，学会看懂电脑配置。">
+  <meta name="description" content="打开一台电脑主机，认识处理器、显卡、内存等八大硬件。用交互图鉴、选购指南、模拟装机和五道小测，学会看懂电脑配置。">
   <title>主机研究所 · 一图看懂电脑主机</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="builder.css">
 </head>
 <body>
   <a href="#main" class="skip">跳到正文</a>
@@ -18,6 +19,7 @@
         <a href="#overview" aria-current="location">主机概览</a>
         <a href="#atlas">硬件图鉴</a>
         <a href="#guide">选购指南</a>
+        <a href="#builder">模拟装机</a>
         <a href="#faq">常见问题</a>
       </nav>
       <div class="header-actions">
@@ -35,7 +37,7 @@
           <p>CPU、显卡、内存各管什么？<br>点开图中标签，了解每个部件的作用。</p>
           <div class="hero-actions">
             <a class="btn orange" href="#atlas"><i data-icon="book"></i>探索硬件</a>
-            <a class="btn light" href="#guide"><i data-icon="compass"></i>选购指南</a>
+            <a class="btn light" href="#builder"><i data-icon="blocks"></i>模拟装机</a>
           </div>
         </div>
         <figure class="diagram" aria-label="电脑主机内部示意图，选择标签了解部件">
@@ -74,6 +76,47 @@
       </div>
     </section>
 
+    <section class="area builder" id="builder" aria-labelledby="builder-title">
+      <div class="wrap">
+        <h2 id="builder-title"><i data-icon="blocks"></i>模拟装机</h2>
+        <p class="subtitle">从空机箱开始，或先载入一套方案。换一件配件，看看哪里会装不下、插不上，或供电不足。</p>
+        <div class="build-actions" role="group" aria-label="装机方案">
+          <span>快速开局</span>
+          <button type="button" data-preset="office" aria-pressed="false">日常办公</button>
+          <button type="button" data-preset="game" aria-pressed="false">游戏入门</button>
+          <button type="button" data-preset="video" aria-pressed="false">剪辑与游戏</button>
+          <button type="button" class="build-reset">清空</button>
+        </div>
+        <div class="build-grid">
+          <div class="build-panel">
+            <div class="build-panel-head"><h3>选择配件</h3><span>01 / 选配</span></div>
+            <div class="build-fields"></div>
+          </div>
+          <div class="build-panel build-preview">
+            <div class="build-panel-head"><h3>机箱布局</h3><span>02 / 检查</span></div>
+            <div class="build-count"><label for="build-progress">选配进度</label><progress class="build-meter" id="build-progress" max="8" value="0"></progress><span class="build-progress"></span></div>
+            <div class="build-case" role="group" aria-label="简化机箱示意，可点选部件">
+                <button type="button" class="slot-chassis" data-slot="chassis"><span aria-hidden="true">▣</span>机箱<small></small></button>
+                <button type="button" class="slot-board" data-slot="board"><span aria-hidden="true">▦</span>主板<small></small></button>
+                <button type="button" class="slot-cpu" data-slot="cpu"><span aria-hidden="true">◇</span>处理器<small></small></button>
+                <button type="button" class="slot-cooler" data-slot="cooler"><span aria-hidden="true">◉</span>散热<small></small></button>
+                <button type="button" class="slot-ram" data-slot="ram"><span aria-hidden="true">▥</span>内存<small></small></button>
+                <button type="button" class="slot-gpu" data-slot="gpu"><span aria-hidden="true">▰</span>显卡<small></small></button>
+                <button type="button" class="slot-ssd" data-slot="ssd"><span aria-hidden="true">▱</span>硬盘<small></small></button>
+                <button type="button" class="slot-psu" data-slot="psu"><span aria-hidden="true">ϟ</span>电源<small></small></button>
+            </div>
+            <div class="build-report" aria-live="polite">
+              <p class="build-status"></p>
+              <ul class="build-issues"></ul>
+              <p class="build-power"></p>
+            </div>
+            <div class="build-receipt"><div><span>示例合计</span><strong class="build-total"></strong></div><button type="button" class="btn dark build-download">下载配置单</button></div>
+          </div>
+        </div>
+        <p class="note"><i data-icon="info"></i>使用教学规格和示例价格，不是实时报价。买配件前请核对具体型号的 CPU/BIOS 支持清单、插槽、安装净空和电源建议。</p>
+      </div>
+    </section>
+
     <section class="area faq" id="faq" aria-labelledby="faq-title">
       <div class="wrap faq-layout">
         <div class="faq-title">
@@ -98,8 +141,9 @@
     </div>
     <div class="modal-body" id="modal-body"></div>
   </dialog>
-  <noscript>请在浏览器中启用 JavaScript，以使用互动主机图、硬件图鉴和知识小测。</noscript>
+  <noscript>请在浏览器中启用 JavaScript，以使用互动主机图、硬件图鉴、模拟装机和知识小测。</noscript>
   <script src="content.js"></script>
   <script src="app.js"></script>
+  <script src="builder.js"></script>
 </body>
 </html>
