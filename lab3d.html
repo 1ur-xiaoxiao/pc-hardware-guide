@@ -2,50 +2,75 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="旋转 3D 机箱，从拆侧板到接线和模拟开机，亲手练习一次完整装机。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="旋转和拆解游戏主机，用 22 步练习安装 CPU、内存、固态硬盘、风冷和独立显卡，连接电源线并模拟开机。">
 <title>3D 装机实训 · 主机研究所</title>
-<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="lab3d.css">
-<script src="lab3d.js" defer></script>
+<script defer src="lab-engine.js"></script>
+<script defer src="lab-model.js"></script>
+<script defer src="lab3d.js"></script>
 </head>
 <body>
-<header class="top"><div class="wrap nav"><a class="brand" href="index.html"><img src="mark.svg" width="29" height="31" alt="">主机研究所</a><a href="index.html#builder">配件兼容性检查 ↗</a></div></header>
-<main class="wrap">
-  <div class="intro">
-    <p class="kicker">BUILD LAB / 01</p>
-    <h1>3D 装机实训</h1>
-    <p>把一箱零件装成能开机的电脑。选中配件，再点机箱里的安装位；也可以把配件直接拖过去。</p>
-  </div>
-  <div class="workbench">
-    <section class="viewport" aria-label="可旋转的 3D 装机台">
-      <div class="viewport-top"><span><b></b> 3D 装机台</span><span id="machine" aria-live="polite">等待断开电源</span></div>
-      <div id="stage">
-        <canvas id="scene" aria-hidden="true"></canvas>
-        <button type="button" id="target" aria-label="安装位置"><b>＋</b><span id="target-label"></span></button>
-        <div id="post" hidden><small>BENCH UEFI · 模拟自检</small><strong>POST 通过</strong><span>CPU ✓　内存 ✓　SSD ✓</span><span>已进入模拟 BIOS，尚未安装操作系统</span></div>
+<header><a class="brand" href="index.html"><img src="mark.svg" width="34" height="36" alt="">主机研究所</a><h1>3D 装机实训</h1>
+<nav><a href="index.html#builder"><i data-i="chip"></i>配件兼容性检查</a><button id="help"><i data-i="help"></i>操作说明</button></nav></header>
+<main>
+  <section id="stage" aria-label="互动三维装机台">
+    <canvas id="scene" tabindex="0" aria-label="拖动旋转，右键拖动平移，滚轮缩放。也可以使用键盘方向键、加减键和 Home 键。"></canvas>
+    <div class="viewbar">
+      <div class="seg" id="modes">
+        <button id="whole"><i data-i="box"></i>整机视图</button>
+        <button id="explode"><i data-i="layers"></i>分解视图</button>
       </div>
-      <div class="camera" role="group" aria-label="视角控制">
-        <span>拖动旋转 · 滚轮或按钮缩放</span>
-        <button type="button" id="left" aria-label="向左旋转">↶</button><button type="button" id="right" aria-label="向右旋转">↷</button>
-        <button type="button" id="up" aria-label="向上倾转">↑</button><button type="button" id="down" aria-label="向下倾转">↓</button>
-        <button type="button" id="out" aria-label="缩小">−</button><button type="button" id="in" aria-label="放大">＋</button>
-        <button type="button" id="home">复位视角</button>
+      <button id="back" hidden><i data-i="box"></i>回到整机</button>
+      <button id="locate" hidden><i data-i="focus"></i>定位安装位</button>
+      <button id="full" aria-label="展开视窗" title="展开视窗"><i data-i="expand"></i></button>
+    </div>
+    <div class="viewtools">
+      <button id="power" title="模拟开关机"><i data-i="power"></i><span>电源</span></button>
+      <button id="side" title="显示或隐藏侧板"><i data-i="glass"></i><span>侧板</span></button>
+      <button id="measure" title="标出模型尺寸"><i data-i="ruler"></i><span>尺寸</span></button>
+    </div>
+    <svg id="dims" aria-hidden="true"></svg>
+    <div id="marks"></div>
+    <div id="readout" hidden></div>
+    <div id="post" hidden><strong>POST 自检通过</strong><p>AM4 6 核　·　DDR4 32 GB<br>NVMe 1 TB　·　独立显卡</p><small>模拟 BIOS，尚未安装操作系统</small></div>
+    <div id="loading" role="status">正在准备 3D 硬件…</div>
+    <div class="bottom">
+      <div class="status"><b id="machine"></b><span id="rendererHint">拖动旋转 · 滚轮缩放 · 右键平移</span></div>
+      <div class="tools">
+        <button id="left" title="向左旋转" aria-label="向左旋转"><i data-i="left"></i></button>
+        <button id="right" title="向右旋转" aria-label="向右旋转"><i data-i="right"></i></button>
+        <button id="up" title="向上倾转" aria-label="向上倾转"><i data-i="up"></i></button>
+        <button id="down" title="向下倾转" aria-label="向下倾转"><i data-i="down"></i></button>
+        <span></span><button id="out" title="缩小" aria-label="缩小"><i data-i="minus"></i></button>
+        <button id="in" title="放大" aria-label="放大"><i data-i="plus"></i></button>
+        <span></span><button id="home" title="复位视角" aria-label="复位视角"><i data-i="focus"></i></button>
       </div>
-    </section>
-    <section class="controls" aria-label="实训步骤">
-      <div class="progress-row"><span id="phase"></span><span id="count"></span></div>
-      <progress id="progress" value="0" max="20" aria-label="装机进度"></progress>
+    </div>
+  </section>
+  <aside>
+    <div id="catalog">
+      <div class="caption"><span></span>游戏入门配置</div>
+      <h2 id="partName">整机配置</h2>
+      <p id="partHelp">点击零件独立查看，或开始 22 步装机练习。</p>
+      <button id="practicePart" hidden></button>
+      <div id="parts" role="group" aria-label="单独查看配件"></div>
+      <button class="primary" id="start"><i data-i="play"></i><span>开始装机</span></button>
+    </div>
+    <div id="lesson" hidden>
+      <div class="line"><button id="exit"><i data-i="box"></i>整机预览</button><button id="routeBtn"><i data-i="list"></i>步骤目录</button></div>
+      <div class="line progress"><b id="phase"></b><span id="count"></span></div>
+      <progress id="progress" aria-label="装机进度" max="22" value="0"></progress>
       <h2 id="step-title"></h2>
       <p id="step-help"></p>
-      <div id="tray" role="group" aria-label="本步骤的配件"></div>
-      <p id="feedback" role="status" aria-live="polite"></p>
-      <div class="actions"><button type="button" id="locate">定位安装位 ↑</button><button type="button" id="undo">撤销上一步</button><button type="button" id="reset">重新开始</button></div>
-      <details><summary>查看装机路线</summary><ol id="route"></ol></details>
-    </section>
-  </div>
-  <noscript><p>请启用 JavaScript 以加载 3D 模拟器。</p></noscript>
-  <p class="footnote">本实训使用简化的 ATX 机箱、塔式风冷、M.2 固态硬盘和带独立供电的显卡。实际接线、螺丝位置与散热器安装请以对应说明书为准。</p>
+      <div id="tray" role="group" aria-label="选择配件或操作"></div>
+      <div id="feedback" role="status" aria-live="polite"></div>
+      <button class="primary" id="confirm"></button>
+      <div class="line low"><button id="undo"><i data-i="undo"></i>撤销上一步</button><button id="reset"><i data-i="reset"></i>重新开始</button></div>
+    </div>
+  </aside>
 </main>
-</body>
-</html>
+<dialog id="modal" aria-labelledby="modal-title"><div class="line"><h2 id="modal-title"></h2><button id="close" aria-label="关闭"><i data-i="close"></i></button></div><div id="dialogBody"></div></dialog>
+<noscript>请启用 JavaScript 运行装机模拟器。</noscript>
+</body></html>
